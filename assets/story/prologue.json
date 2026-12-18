@@ -1,0 +1,133 @@
+{
+  "id": "prologue",
+  "title": "PROLOGUE: THE TENTACLE BILL JOB",
+  "subtitle": "Downtown Los Santos • Tutorial Heist",
+  "startPart": "intro_black",
+  "parts": [
+    {
+      "id": "intro_black",
+      "type": "cut_to_black",
+      "text": "LOS SANTOS — THREE YEARS EARLIER",
+      "subtext": "Ali and Lyrique take a high-stakes bank job for Tentacle Bill.",
+      "duration": 3.4,
+      "music": "west_coast"
+    },
+    {
+      "id": "heist_brief",
+      "type": "cutscene",
+      "duration": 9.5,
+      "teleportPlayer": { "x": -1690, "z": -315 },
+      "camera": { "x": -1678, "y": 5.5, "z": -303, "lookX": -1690, "lookY": 1.6, "lookZ": -316 },
+      "actors": [
+        { "id": "ali", "role": "player", "name": "Ali", "x": -1690, "z": -315, "yaw": 0.6, "anim": "talk" },
+        { "id": "lyrique", "role": "civ", "name": "Lyrique", "x": -1687, "z": -316, "yaw": -0.8, "anim": "talk" },
+        { "id": "crew1", "role": "civ", "name": "Crewman", "x": -1693, "z": -318, "yaw": 0.4, "anim": "idle" },
+        { "id": "crew2", "role": "civ", "name": "Crewman", "x": -1685, "z": -319, "yaw": -0.4, "anim": "idle" }
+      ],
+      "dialogue": [
+        { "at": 0.4, "speaker": "Ali", "voice": "civ", "text": "Alright, eyes sharp. Tentacle Bill wants this vault emptied before noon.", "dur": 3.6 },
+        { "at": 4.4, "speaker": "Lyrique", "voice": "civ_f", "text": "Crew's in position. In and out clean—no heroics, Ali.", "dur": 3.6 }
+      ]
+    },
+    {
+      "id": "mission_rob_bank",
+      "type": "mission",
+      "title": "THE BANK JOB (TUTORIAL)",
+      "objective": "Walk into Downtown Bank [F] and crack the vault [R].",
+      "goal": { "kind": "rob_bank", "x": -1680, "z": -320, "radius": 28 },
+      "onStart": {
+        "toast": "PROLOGUE: ENTER THE BANK [F] AND ROB THE VAULT [R]",
+        "dialogue": { "speaker": "Lyrique", "voice": "civ_f", "text": "Head inside! Crack the vault and grab the cash!", "dur": 3.2 }
+      }
+    },
+    {
+      "id": "ambush_cutscene",
+      "type": "cutscene",
+      "duration": 8.5,
+      "music": "highway_rock",
+      "camera": { "x": -1672, "y": 7.0, "z": -296, "lookX": -1688, "lookY": 1.6, "lookZ": -316 },
+      "actors": [
+        { "id": "ali", "role": "player", "name": "Ali", "x": -1686, "z": -312, "yaw": 0.2, "anim": "run" },
+        { "id": "lyrique", "role": "civ", "name": "Lyrique", "x": -1684, "z": -314, "yaw": 0.2, "anim": "run" },
+        { "id": "crew1", "role": "civ", "name": "Crewman", "x": -1692, "z": -315, "yaw": 0.0, "anim": "dead" },
+        { "id": "crew2", "role": "civ", "name": "Crewman", "x": -1681, "z": -318, "yaw": 0.0, "anim": "dead" },
+        { "id": "cop1", "role": "cop", "name": "LSPD Officer", "x": -1676, "z": -302, "yaw": 2.6, "anim": "aim" }
+      ],
+      "sfx": [
+        { "at": 0.3, "kind": "gunshot" },
+        { "at": 0.8, "kind": "gunshot" },
+        { "at": 1.5, "kind": "gunshot" }
+      ],
+      "dialogue": [
+        { "at": 0.5, "speaker": "LSPD Dispatch", "voice": "radio", "text": "All units! Armed robbery at Downtown Bank—suspects exiting!", "dur": 3.5 },
+        { "at": 4.2, "speaker": "Lyrique", "voice": "civ_f", "text": "The rest of the crew is down! Grab a ride and lose the cops!", "dur": 3.6 }
+      ]
+    },
+    {
+      "id": "mission_escape_cops",
+      "type": "mission",
+      "title": "HOT PURSUIT",
+      "objective": "Escape the LSPD and lose your wanted level!",
+      "goal": { "kind": "lose_wanted" },
+      "onStart": {
+        "wantedStars": 2,
+        "toast": "ESCAPE THE POLICE — LOSE YOUR WANTED STARS!"
+      }
+    },
+    {
+      "id": "mission_safehouse",
+      "type": "mission",
+      "title": "THE DROP-OFF",
+      "objective": "Drive to Tentacle Bill's Safehouse to turn in the cash.",
+      "goal": { "kind": "reach", "x": -1280, "z": -640, "radius": 18 },
+      "onStart": {
+        "dialogue": { "speaker": "Ali", "voice": "civ", "text": "Cops are off our tail. Let's head to Tentacle Bill's safehouse.", "dur": 3.5 }
+      }
+    },
+    {
+      "id": "betrayal_cutscene",
+      "type": "cutscene",
+      "duration": 11.5,
+      "music": "vice_synth",
+      "teleportPlayer": { "x": -1280, "z": -640 },
+      "camera": { "x": -1271, "y": 4.8, "z": -629, "lookX": -1280, "lookY": 1.6, "lookZ": -640 },
+      "actors": [
+        { "id": "ali", "role": "player", "name": "Ali", "x": -1282, "z": -638, "yaw": 0.4, "anim": "talk" },
+        { "id": "lyrique", "role": "civ", "name": "Lyrique", "x": -1279, "z": -638, "yaw": -0.3, "anim": "idle" },
+        { "id": "bill", "role": "clerk", "name": "Tentacle Bill", "x": -1280, "z": -644, "yaw": 3.1, "anim": "talk" },
+        { "id": "frito", "role": "swat", "name": "Frito Fazebear", "x": -1276, "z": -643, "yaw": 2.8, "anim": "aim" }
+      ],
+      "sfx": [
+        { "at": 7.6, "kind": "gunshot" },
+        { "at": 8.1, "kind": "hit" }
+      ],
+      "dialogue": [
+        { "at": 0.4, "speaker": "Ali", "voice": "civ", "text": "Here's the score, Bill. Every last dollar from the vault.", "dur": 3.2 },
+        { "at": 3.9, "speaker": "Tentacle Bill", "voice": "swat", "text": "Good work. Unfortunately, loose ends are bad for business. Frito—kill them.", "dur": 3.6 },
+        { "at": 7.8, "speaker": "Lyrique", "voice": "civ_f", "text": "Agh! It's a setup! Ali, run!", "dur": 3.2 }
+      ]
+    },
+    {
+      "id": "farewell_cutscene",
+      "type": "cutscene",
+      "duration": 9.0,
+      "camera": { "x": -1274, "y": 4.2, "z": -631, "lookX": -1281, "lookY": 1.3, "lookZ": -637 },
+      "actors": [
+        { "id": "ali", "role": "player", "name": "Ali", "x": -1283, "z": -635, "yaw": 0.8, "anim": "idle" },
+        { "id": "lyrique", "role": "civ", "name": "Lyrique", "x": -1279, "z": -637, "yaw": -0.7, "anim": "dead" }
+      ],
+      "dialogue": [
+        { "at": 0.5, "speaker": "Lyrique", "voice": "civ_f", "text": "I'm hit bad... Leave me, Ali! Take the cash and get out of here!", "dur": 4.0 },
+        { "at": 4.8, "speaker": "Ali", "voice": "civ", "text": "I'm sorry, Lyrique... I'll make Tentacle Bill pay for this.", "dur": 3.6 }
+      ]
+    },
+    {
+      "id": "outro_black",
+      "type": "cut_to_black",
+      "text": "PROLOGUE COMPLETE",
+      "subtext": "Ali fled with the bank's money, leaving a wounded Lyrique behind. To be continued...",
+      "duration": 4.5,
+      "music": "off"
+    }
+  ]
+}
