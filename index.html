@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=bad0d8f2-a293-4664-b653-2bac95da60c4
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Theft Island — Open World GTA HTML Game</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Full Main Menu Screen (GTA VI-inspired Animated Menu) -->
+  <div id="title-screen">
+    <div class="vi-backdrop" aria-hidden="true">
+      <div class="vi-sky-glow"></div>
+      <div class="vi-sun-disc"></div>
+      <div class="vi-skyline"></div>
+      <div class="vi-water"></div>
+      <div class="vi-heli-wrap">
+        <div class="vi-heli-body"></div>
+        <div class="vi-heli-rotor"></div>
+        <div class="vi-searchlight"></div>
+      </div>
+      <div class="vi-railing"></div>
+      <div class="vi-palms"></div>
+      <div class="vi-vignette"></div>
+    </div>
+
+    <div class="vi-menu-shell">
+      <div class="vi-menu-left">
+        <div class="vi-logo-badge">
+          <div class="vi-emblem">GTI</div>
+          <div class="vi-logo-words">
+            <span>grand</span>
+            <span>theft</span>
+            <span>island</span>
+          </div>
+        </div>
+
+        <nav class="vi-nav-list" aria-label="Main Menu">
+          <button id="story-btn" class="vi-nav-item active" data-desc="Import a chapter JSON file to play custom story missions, cutscenes &amp; dialogue.">
+            <span class="vi-nav-label">STORY</span>
+          </button>
+          <button id="start-btn" class="vi-nav-item" data-desc="Los Santos Metro, Vinewood Hills &amp; Fort Zancudo. Jump straight into the 10×10 mile sandbox.">
+            <span class="vi-nav-label">FREE MODE</span>
+          </button>
+          <button id="menu-coop-btn" class="vi-nav-item" data-desc="Host or join a PeerJS or Python server lobby with friends using a 6-character code.">
+            <span class="vi-nav-label">CO-OP ONLINE</span>
+            <span class="vi-nav-pill">ONLINE</span>
+          </button>
+          <button id="menu-settings-btn" class="vi-nav-item" data-desc="Tune graphics, Distant Horizons draw distance, realistic 3D models &amp; audio style.">
+            <span class="vi-nav-label">SETTINGS</span>
+          </button>
+          <button id="menu-controls-btn" class="vi-nav-item" data-desc="View keyboard, mouse, driving, aircraft, robbery &amp; surrender controls.">
+            <span class="vi-nav-label">CONTROLS</span>
+          </button>
+        </nav>
+
+        <div class="vi-menu-footer">
+          <div id="vi-menu-desc" class="vi-menu-desc">Import a chapter JSON file to play custom story missions, cutscenes &amp; dialogue.</div>
+          <div class="vi-hints">
+            <span><strong>ENTER</strong> Select</span>
+            <span><strong>ESC</strong> Back</span>
+            <span><strong>↑↓</strong> Navigate</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="coop-menu-drawer" class="vi-coop-drawer">
+        <h2>CO-OP ONLINE</h2>
+        <div class="coop-form">
+          <label class="coop-lbl" for="coop-name-input">DISPLAY NAME</label>
+          <input id="coop-name-input" class="coop-input" type="text" maxlength="18" placeholder="Your Name" />
+          <label class="coop-lbl">CONNECTION
+            <select class="coop-input coop-transport">
+              <option value="peer">PeerJS</option>
+              <option value="python">Python server</option>
+            </select>
+          </label>
+          <input class="coop-input coop-server" aria-label="Python WebSocket server" placeholder="ws://server:8765" spellcheck="false" hidden />
+          <div class="coop-btn-stack">
+            <button id="coop-host-btn" class="menu-btn primary-btn coop-btn-sm">CREATE LOBBY</button>
+            <div class="coop-join-inline">
+              <input id="coop-code-input" class="coop-input coop-code" type="text" maxlength="8" placeholder="CODE" />
+              <button id="coop-join-btn" class="menu-btn secondary-btn coop-btn-sm">JOIN</button>
+            </div>
+          </div>
+          <div id="coop-menu-status" class="coop-status-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vi-version">v0.9.3 • Open World Build</div>
+  </div>
+
+  <!-- HUD Elements -->
+  <div id="story-blackout">
+    <div id="story-blackout-text" class="story-blackout-text"></div>
+    <div id="story-blackout-sub" class="story-blackout-sub"></div>
+  </div>
+  <div id="hud-mission-banner">
+    <div id="mission-banner-title" class="mission-banner-title"></div>
+    <div id="mission-banner-obj" class="mission-banner-obj"></div>
+  </div>
+  <div id="hud-prompt"></div>
+  <div id="hud-toast"></div>
+  <div id="hud-dialogue" aria-live="polite">
+    <div class="ut-portrait-frame">
+      <canvas id="ut-portrait" width="64" height="64"></canvas>
+    </div>
+    <div class="ut-text-col">
+      <div id="ut-speaker" class="ut-speaker">* CITIZEN</div>
+      <div id="ut-text" class="ut-text"></div>
+    </div>
+  </div>
+  <section id="coop-chat" hidden>
+    <div id="coop-chat-feed" role="log" aria-live="polite"></div>
+    <input hidden id="coop-chat-input" maxlength="200" autocomplete="off" aria-label="Lobby chat" placeholder="Lobby chat   ·   /help   ·   Enter to send" />
+  </section>
+  <div id="flight-hud" hidden></div>
+  <div id="crosshair"></div>
+  <div id="wasted-screen">WASTED</div>
+
+  <div id="hud-top-right">
+    <div id="hud-cash">$2,500</div>
+    <div id="hud-time">13:30</div>
+    <div id="hud-stars"></div>
+    <canvas id="festival-radar" width="180" height="180" hidden aria-label="Airport game radar"></canvas>
+    <div id="island-log"></div>
+    <div class="bars-wrap">
+      <div class="bar-row"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div>
+      <div class="bar-row"><div id="armor-fill" class="bar-fill" style="width:50%"></div></div>
+      <div class="bar-row"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div>
+    </div>
+    <div id="hud-weapon-box">
+      <div id="hud-weapon-name">FISTS</div>
+      <div id="hud-weapon-ammo">MELEE</div>
+      <div id="hud-snacks">SNACKS: 2 [G]</div>
+    </div>
+  </div>
+
+  <div id="hud-bottom-left">
+    <div id="hud-gps-nav">
+      <span id="gps-arrow">↑</span>
+      <span id="gps-text">HEAD NORTH</span>
+    </div>
+    <div id="minimap-frame" title="Click or press [M] / [Esc] to pause & expand GPS map">
+      <canvas id="minimap" width="196" height="196"></canvas>
+    </div>
+    <div id="hud-district">DOWNTOWN LOS SANTOS</div>
+    <div id="hud-coords">-1.80 mi, -0.25 mi</div>
+  </div>
+
+  <div id="hud-speed-box">
+    <div id="hud-veh-name">BANSHEE GT</div>
+    <div id="hud-speed-val">0 / 170 MPH</div>
+    <div id="hud-speed-limit">SPEED LIMIT: 35 MPH</div>
+    <div id="hud-alt-val"></div>
+    <div id="hud-radio-name">RADIO OFF</div>
+  </div>
+
+  <div id="mini-controls-hint">
+    [WASD] Move/Drive &nbsp;|&nbsp; [F] Enter/Exit &nbsp;|&nbsp; [R] Interact / Rob &nbsp;|&nbsp; [X] Surrender &nbsp;|&nbsp; [M] Map &nbsp;|&nbsp; [O] Settings &nbsp;|&nbsp; [H] Controls
+  </div>
+
+  <!-- Full 10x10 Mile GPS Map Modal -->
+  <div id="map-modal" class="modal-overlay">
+    <div class="modal-title">PAUSED — SAN ANDREAS ISLAND (10 × 10 MILES)</div>
+    <div class="map-toolbar">
+      <button id="map-zoom-in" class="map-btn">Zoom +</button>
+      <button id="map-zoom-out" class="map-btn">Zoom -</button>
+      <button id="map-center-me" class="map-btn">Center on Me</button>
+      <button id="map-clear-wp" class="map-btn">Clear Waypoint</button>
+      <button id="map-fullscreen" class="map-btn">⛶ Fullscreen</button>
+      <button id="map-settings" class="map-btn">⚙ Settings</button>
+      <button id="map-resume" class="map-btn primary">Resume Game</button>
+    </div>
+    <div id="map-filter-bar" class="map-filter-bar">
+      <button class="map-filter-btn active" data-filter="all">All Markers</button>
+      <button class="map-filter-btn" data-filter="bank"><span class="poi-dot poi-bank">$</span> Banks</button>
+      <button class="map-filter-btn" data-filter="gunshop"><span class="poi-dot poi-gun">G</span> Gun Shops</button>
+      <button class="map-filter-btn" data-filter="store"><span class="poi-dot poi-store">S</span> 24/7 Shops</button>
+      <button class="map-filter-btn" data-filter="club"><span class="poi-dot poi-club">♪</span> Clubs</button>
+    </div>
+    <div class="pause-content-grid">
+      <div class="map-canvas-wrap">
+        <canvas id="fullmap" width="760" height="760"></canvas>
+        <div id="map-tooltip"></div>
+      </div>
+      <aside id="coop-pause-panel" class="coop-pause-panel">
+        <div class="coop-panel-hdr">
+          <span>CO-OP LOBBY</span>
+          <span id="coop-pause-badge" class="coop-badge">SOLO</span>
+        </div>
+        <div class="coop-chat-tip">Shift + T for chat · /help for commands</div>
+        <div class="coop-name-edit">
+          <input id="coop-pause-name" type="text" maxlength="18" placeholder="Display Name" />
+          <button id="coop-pause-name-btn" class="coop-mini-btn">Save</button>
+        </div>
+        <div id="coop-pause-code-row" class="coop-code-row" style="display:none;">
+          <span>CODE: <strong id="coop-pause-code">------</strong></span>
+          <button id="coop-copy-btn" class="coop-mini-btn">Copy</button>
+          <button id="coop-pause-leave" class="coop-mini-btn danger">Leave</button>
+        </div>
+        <div id="coop-pause-connect" class="coop-connect-row">
+          <label class="coop-lbl">CONNECTION
+            <select class="coop-input coop-transport">
+              <option value="peer">PeerJS</option>
+              <option value="python">Python server</option>
+            </select>
+          </label>
+          <input class="coop-input coop-server" aria-label="Python WebSocket server" placeholder="ws://server:8765" spellcheck="false" hidden />
+          <button id="coop-pause-host" class="coop-mini-btn primary">Create Lobby</button>
+          <div class="coop-join-inline">
+            <input id="coop-pause-join-input" type="text" maxlength="8" placeholder="CODE" />
+            <button id="coop-pause-join" class="coop-mini-btn">Join</button>
+          </div>
+        </div>
+        <div id="coop-pause-status" class="coop-status-msg"></div>
+        <div class="coop-roster-hdr">IN GAME (<span id="coop-player-count">1</span>)</div>
+        <div id="coop-player-list" class="coop-player-list"></div>
+      </aside>
+    </div>
+    <div id="map-legend" class="map-legend">
+      <span><i class="poi-dot poi-bank">$</i> Bank</span>
+      <span><i class="poi-dot poi-gun">G</i> Ammu-Nation</span>
+      <span><i class="poi-dot poi-store">S</i> 24/7 Shop</span>
+      <span><i class="poi-dot poi-club">♪</i> Club</span>
+      <span><i class="poi-dot poi-hosp">+</i> Hospital</span>
+      <span><i class="poi-dot poi-pd">P</i> LSPD HQ</span>
+      <span><i class="poi-dot poi-air">✈</i> Airport</span>
+      <span><i class="poi-dot poi-you">●</i> You</span>
+      <span><i class="poi-dot poi-wp">◆</i> GPS</span>
+    </div>
+    <div class="modal-hint">Click any marked building or map spot to set GPS &nbsp;|&nbsp; Drag to Pan &nbsp;|&nbsp; Scroll to Zoom &nbsp;|&nbsp; [M] or [Esc] to Resume</div>
+  </div>
+
+  <!-- Shop Modal (Ammu-Nation & 24/7 Market) -->
+  <div id="shop-modal" class="modal-overlay">
+    <div id="shop-title" class="modal-title">AMMU-NATION GUN SHOP</div>
+    <div class="shop-box">
+      <div class="shop-status-bar">
+        <span id="shop-cash" class="shop-cash">CASH: $2,500</span>
+        <span id="shop-stats" class="shop-stats">HP 100 • ARMOR 50 • STAMINA 100 • SNACKS 2</span>
+      </div>
+      <div id="shop-items" class="shop-items"></div>
+      <div class="settings-footer" style="margin-top:14px;">
+        <button id="shop-close" class="menu-btn primary-btn">Close Shop [B / Esc]</button>
+      </div>
+    </div>
+    <div class="modal-hint">Press [G] anytime on foot to eat a Snack (+45 HP, +60 Stamina)</div>
+  </div>
+
+  <!-- Controls Help Modal -->
+  <div id="help-modal" class="modal-overlay">
+    <div class="modal-title">GTA CONTROLS</div>
+    <div class="help-box">
+      <div>
+        <h3>Spaceport</h3>
+        K Route · Shift + K Quick travel on foot · F Board · Space Launch<br/>
+        Orbit ← / → Select · Enter Fly · L Autoland · Backspace Escape pod<br/>
+        Surface V Deploy / exit vehicle · Hold Q Fire at nearest monster · E Interact<br/>
+        <h3>Island activities</h3>
+        Shift + T Lobby chat · /help Commands · /players Player numbers<br/>
+        [ / ] Browse · Z Start · Backspace Cancel<br/>
+        Press [ for airport games. Join outdoors on foot with no stars. In multiplayer the host opens a round, guests press Z to join, then the host presses Z to start.<br/>
+        At seven stars, follow GPS to the violet relay. Exit and hold Z for four seconds.<br/>
+        <h3>On Foot &amp; Combat</h3>
+        <span class="kbd">W A S D</span> Move (Camera-Relative)<br/>
+        <span class="kbd">Shift</span> Sprint &nbsp;|&nbsp; <span class="kbd">Space</span> Jump / Parachute<br/>
+        <span class="kbd">Left Click</span> Punch / Kick / Shoot<br/>
+        <span class="kbd">Right Click</span> Aim Over Shoulder<br/>
+        <span class="kbd">Q / E</span> or <span class="kbd">1-7</span> Switch Weapons<br/>
+        <span class="kbd">J</span> Jesus mode · L Flight · B Lightning · Space / Shift Rise / descend · Wheel Flight speed · <span class="kbd">Y</span> Unlimited vehicle speed<br/>
+        Crash into 5 different buildings to unlock the Nova Blaster. Drop mod JSON files here to reload.<br/>
+        <label class="kbd" style="cursor:pointer">Load JSON mods <input type="file" id="mod-files" accept=".json,application/json" multiple style="max-width:200px"></label>
+        <span id="mod-status" role="status"></span><br/>
+        <span class="kbd">B</span> Open Shop (in Ammu-Nation / 24/7) &nbsp;|&nbsp; <span class="kbd">G</span> Eat Snack<br/>
+        <span class="kbd">T</span> Talk to NPC &nbsp;|&nbsp; <span class="kbd">R</span> Interact at gold rings · Match ◆ in the center with R · Escape through the blue exit for payment<br/>
+        <span class="kbd">X</span> Surrender (1–3★, 10% Cash Fine) &nbsp;|&nbsp; <span class="kbd">F</span> Walk Into Building / Hijack Car
+      </div>
+      <div>
+        <h3>Cars, Bikes &amp; Aircraft</h3>
+        <span class="kbd">W / S</span> Gas / Brake / Collective<br/>
+        <span class="kbd">A / D</span> Steer / Yaw &nbsp;|&nbsp; <span class="kbd">Space</span> Drift / Fire Jet<br/>
+        <span class="kbd">B</span> Drop Bomb (Jets &amp; Planes) &nbsp;|&nbsp; <span class="kbd">Ctrl</span> Bike Wheelie<br/>
+        <span class="kbd">F</span> Enter / exit (open passenger seat in co-op)<br/>
+        <span class="kbd">R</span> Next station · <span class="kbd">Shift + R</span> Previous · <span class="kbd">Alt + R</span> Radio off<br/>
+        <span class="kbd">Arrow Up/Down</span> Aircraft Pitch<br/>
+        <span class="kbd">Arrow Left/Right</span> or <span class="kbd">Q/E</span> Aircraft Roll<br/>
+        <span class="kbd">G</span> Retract Gear &nbsp;|&nbsp; <span class="kbd">L</span> Headlights &nbsp;|&nbsp; <span class="kbd">H</span> Horn/Siren<br/>
+        <span class="kbd">M</span> Island Map &nbsp;|&nbsp; <span class="kbd">V</span> Camera &nbsp;|&nbsp; <span class="kbd">N</span> Time Skip (Dawn/Sunset/Night)
+      </div>
+    </div>
+    <div class="modal-hint">[F3] Performance panel &nbsp;|&nbsp; Press [H] to close</div>
+  </div>
+
+  <!-- Storyline Mode Modal -->
+  <div id="story-modal" class="modal-overlay">
+    <div class="modal-title">STORY MODE — LOAD CHAPTER JSON</div>
+    <div class="settings-box story-preview-box">
+      <p style="color:#cbd5e1;font-size:14px;line-height:1.6;margin-bottom:16px;">
+        Select a story chapter <code>.json</code> file to load its cutscenes, dialogue, music, and mission objectives directly into the game.
+      </p>
+      <label class="story-json-drop" for="story-import-input">
+        <span class="story-json-title">SELECT CHAPTER JSON FILE</span>
+        <span class="story-json-sub">Choose a <code>.json</code> file (e.g. <code>assets/story/prologue.json</code>)</span>
+        <input id="story-import-input" type="file" accept=".json,application/json" style="margin-top:10px;color:#e2e8f0;font-size:13px;" />
+      </label>
+      <div class="settings-footer" style="margin-top:18px;">
+        <button id="story-back-btn" class="menu-btn ghost-btn">Back to Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphics & Performance Settings Modal -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-title">GRAPHICS &amp; DISPLAY SETTINGS</div>
+    <div class="settings-box">
+      <div class="setting-row">
+        <label for="set-preset">Graphics Preset</label>
+        <select id="set-preset">
+          <option value="chromebook">Chromebook (60 FPS target)</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium (Balanced)</option>
+          <option value="high" selected>High (Recommended)</option>
+          <option value="ultra">Ultra (Max Visuals)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="set-maxfps">Max Frame Rate <span id="val-maxfps" class="set-val">Unlimited</span></label>
+        <select id="set-maxfps">
+          <option value="30">30 FPS (Battery Saver)</option>
+          <option value="60">60 FPS (Locked Smooth)</option>
+          <option value="120">120 FPS (High Refresh)</option>
+          <option value="0" selected>Unlimited (VSync)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="set-resscale">Render Resolution Scale <span id="val-resscale" class="set-val">100%</span></label>
+        <input id="set-resscale" type="range" min="0.5" max="1.5" step="0.1" value="1.0" />
+      </div>
+
+      <div class="setting-row">
+        <label for="set-renderdist">Render Distance <span id="val-renderdist" class="set-val">High (~1.1 km)</span></label>
+        <select id="set-renderdist">
+          <option value="3">Short (~480 m)</option>
+          <option value="4">Medium (~720 m)</option>
+          <option value="6" selected>High (~1.1 km)</option>
+          <option value="7">Ultra (~1.5 km)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="set-shadows">Shadow Quality</label>
+        <select id="set-shadows">
+          <option value="0">Off (Highest FPS)</option>
+          <option value="512">Low (512 px)</option>
+          <option value="1024" selected>Medium (1024 px)</option>
+          <option value="2048">High (2048 px)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="set-detail">3D Grass &amp; Street Prop Distance</label>
+        <select id="set-detail">
+          <option value="1">Nearby only</option>
+          <option value="4">Low (220 m)</option>
+          <option value="9" selected>Medium (480 m)</option>
+          <option value="16">High (680 m)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="set-fov">Camera Field of View <span id="val-fov" class="set-val">65°</span></label>
+        <input id="set-fov" type="range" min="55" max="90" step="1" value="65" />
+      </div>
+
+      <div class="setting-row">
+        <label for="set-modelstyle">3D Model Pack <span class="set-val">[U] Toggle All</span></label>
+        <select id="set-modelstyle">
+          <option value="realistic" selected>Realistic 3D Models (GLB)</option>
+          <option value="classic">Classic Procedural Models</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="set-audiostyle">Audio &amp; Radio Pack</label>
+        <select id="set-audiostyle">
+          <option value="realistic" selected>Realistic SFX &amp; Music</option>
+          <option value="classic">Classic Web Audio Synth</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="set-adaptive">Adaptive Resolution</label>
+        <input id="set-adaptive" type="checkbox" />
+      </div>
+      <div class="setting-row">
+        <label for="set-godrays">Volumetric Sun Rays &amp; Clouds</label>
+        <input id="set-godrays" type="checkbox" checked />
+      </div>
+
+      <div class="settings-footer">
+        <button id="settings-reset" class="menu-btn ghost-btn">Reset Defaults</button>
+        <button id="settings-close" class="menu-btn primary-btn">Apply &amp; Close</button>
+      </div>
+    </div>
+    <div class="modal-hint">Changes apply immediately in-game &nbsp;|&nbsp; Press [O] to open Settings anytime</div>
+  </div>
+
+  <!-- Classic script loading (works over both file:// and http://) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/DRACOLoader.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="vendor/SkeletonUtils.js"></script>
+  <script src="vendor/postprocessing/CopyShader.js"></script>
+  <script src="vendor/postprocessing/LuminosityHighPassShader.js"></script>
+  <script src="vendor/postprocessing/EffectComposer.js"></script>
+  <script src="vendor/postprocessing/RenderPass.js"></script>
+  <script src="vendor/postprocessing/ShaderPass.js"></script>
+  <script src="vendor/postprocessing/UnrealBloomPass.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/mods.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/grass.js"></script>
+  <script src="js/coast.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/interiors.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/wrecks.js"></script>
+  <script src="js/vehicles.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/npcs.js"></script>
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="js/shared-world.js"></script>
+  <script src="js/python-relay.js"></script>
+  <script src="js/coop.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/visibility.js"></script>
+  <script src="js/boarding.js"></script>
+  <script src="js/festival.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/space-view.js"></script>
+  <script src="js/space.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
